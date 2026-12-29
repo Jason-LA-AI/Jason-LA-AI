@@ -48,8 +48,8 @@ def test_phone_call_and_text_links_are_conditional(client: TestClient, monkeypat
 
     for path in ("/contact", "/quote", "/quote/confirmation"):
         response = client.get(path)
-        assert 'href="tel:+16265550123"' in response.text
-        assert 'href="sms:+16265550123"' in response.text
+        assert 'href="tel:+16265550123"' not in response.text
+        assert 'href="sms:+16265550123"' not in response.text
 
     quote = client.get("/quote")
     assert 'id="estimateErrorContact"' in quote.text

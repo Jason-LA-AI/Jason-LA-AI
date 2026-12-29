@@ -135,7 +135,7 @@ def test_contact_channels_and_public_images_render(
     assert 'src="/static/images/contact/xiaohongshu-jasoninla.webp"' in contact.text
     assert 'width="640" height="873" loading="lazy"' in contact.text
     assert 'alt="Jason-LA Xiaohongshu profile card with QR code for Los Angeles airport transportation and private car service"' in contact.text
-    assert 'href="tel:+16265550123"' in contact.text
+    assert 'href="tel:+16265550123"' not in contact.text
     assert 'href="/quote">Get a Quote</a>' in contact.text
     assert 'loading="lazy"' in contact.text
     assert ont.status_code == 200

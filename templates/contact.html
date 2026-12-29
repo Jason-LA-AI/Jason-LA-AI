@@ -38,6 +38,7 @@ Los Angeles Private Transportation
 
 
 </header>
+{% include "reply.html" %}
 
 
 
@@ -314,13 +315,7 @@ San Diego County
 <p>Choose the channel that is most convenient for you and your family.</p>
 
 <div class="contact-channel-grid">
-{% if phone_number %}
-<article class="contact-channel-card contact-channel-card--phone">
-<h3>Call / Text Jason</h3>
-<p>For customers in the United States who prefer a direct call or text message.</p>
-<div class="home-actions"><a class="home-button home-button--primary" href="tel:{{ phone_number }}">Call {{ phone_number }}</a><a class="home-button home-button--secondary" href="sms:{{ phone_number }}">Text Jason</a></div>
-</article>
-{% endif %}
+
 
 <article class="contact-channel-card">
 <h3>WeChat 微信</h3>

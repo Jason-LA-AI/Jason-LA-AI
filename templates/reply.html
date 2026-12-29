@@ -1,0 +1,35 @@
+<style>
+#reply{box-sizing:border-box;max-width:680px;margin:24px auto;padding:clamp(18px,4vw,32px);background:white;color:#142238;border:1px solid #d8e1e8;border-radius:18px;text-align:left;line-height:1.5;scroll-margin-top:72px}
+#reply *{box-sizing:border-box}#reply h2{margin:6px 0;font-size:26px;line-height:1.18}
+#reply p{color:#40536b;font-size:15px;margin:10px 0}
+#reply label,#reply summary{display:block;font-size:15px;font-weight:600;margin:14px 0;cursor:pointer}
+#reply summary{color:#146557;text-decoration:underline}
+#reply input:not([type=checkbox]),#reply textarea{display:block;width:100%;min-width:0;background:#f6f9fb;border:1px solid #9caebe;border-radius:9px;padding:12px;font:16px system-ui;color:#152338;margin-top:5px}
+#reply button{width:100%;padding:15px;background:#122239;color:white;border:0;border-radius:10px;font:bold 16px system-ui;cursor:pointer}
+#reply small{color:#146557;font-weight:700}#reply input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+</style>
+<section id="reply" aria-labelledby="reply-title">
+<small>BY APPOINTMENT ONLY · 预约咨询</small>
+{% if request.url.path == '/contact' and request.query_params.get('reply') == 'received' %}
+<h2 id="reply-title">Thanks! Your request was received.</h2>
+<p>Jason will review your message and reply by text or email. Your ride is not booked yet. 已收到留言，行程需另行确认。</p>
+<a href="/contact#reply">Send another request</a>
+{% else %}
+<h2 id="reply-title">Request a text back</h2>
+<p>Leave a mobile number for a personal text from Jason, or just an email. No quote needed. 手机或邮箱任选一项。</p>
+<form accept-charset="UTF-8" action="/request-reply" method="post">
+<input hidden name="website" tabindex="-1" autocomplete="off">
+<label>Mobile number · 手机（推荐）<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="US number or +country code"></label>
+<label>Email · 邮箱<input type="email" name="email" autocomplete="email" maxlength="254"></label>
+<details id="trip-details"><summary>＋ Add trip details or paste an itinerary · 选填</summary>
+<label>Name · 称呼<input name="name" maxlength="100" autocomplete="name"></label>
+<label>Travel date · 用车日期<input type="date" name="travel"></label>
+<label>Message · 行程或留言<textarea name="message" rows="5" maxlength="4000" placeholder="Paste your travel plan from Muse, ChatGPT or another assistant. Omit payment details, IDs and booking codes."></textarea></label>
+<p>Leave out payment details, IDs and booking codes. &#35831;&#21247;&#31896;&#36148;&#25903;&#20184;&#20449;&#24687;&#12289;&#35777;&#20214;&#21495;&#25110;&#39044;&#35746;&#30721;&#12290;</p>
+</details>
+<label><input type="checkbox" required name="consent" value="yes"> I agree to receive texts or emails from Jason about this request only. No marketing. 同意仅就本次咨询接收短信或邮件。</label>
+<button type="submit">Request a Reply · 提交咨询</button>
+<p>Jason reviews each request personally. A ride is booked only after he confirms it.</p>
+</form>
+{% endif %}
+</section>

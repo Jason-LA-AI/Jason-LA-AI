@@ -42,7 +42,6 @@ templates = Jinja2Templates(
 )
 telegram_username = (settings.telegram_username or "").lstrip("@")
 templates.env.globals.update(
-    phone_number=settings.phone_number,
     email_address=settings.email_address,
     wechat_id=settings.wechat_id,
     line_id=settings.line_id,
@@ -314,10 +313,11 @@ def contact_page(
     request: Request,
 ) -> HTMLResponse:
 
-    return templates.TemplateResponse(
-        request=request,
-        name="contact.html",
-    )
+    response = templates.TemplateResponse(request=request, name="contact.html")
+    if request.query_params.get("reply") == "received":
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
 
 
 
@@ -385,6 +385,8 @@ def dashboard(
     )
 
 
+    if request.query_params.get("view") == "replies":
+        statement = statement.where(Lead.idempotency_key.like("reply:%"))
     rows = db_session.execute(statement).all()
 
 
@@ -438,6 +440,9 @@ def _build_inquiry_view(
 
     return {
 
+        "quick": analysis.get("quick_reply") is True,
+        "notes": lead.customer_message_summary if analysis.get("quick_reply") else "",
+        "reply_email": customer.email if analysis.get("quick_reply") and customer.phone_number else "",
         "lead_id": str(lead.id),
 
         "source": _display_source(

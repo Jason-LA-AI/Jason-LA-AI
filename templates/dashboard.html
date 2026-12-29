@@ -6,7 +6,18 @@
     <meta name="robots" content="noindex,nofollow">
     <title>Inquiry Dashboard · Jason在洛杉矶</title>
     <link rel="stylesheet" href="{{ url_for('static', path='/dashboard.css') }}">
-  </head>
+  <style>
+.reply-list {min-width:0;width:100%;table-layout:fixed}
+.reply-list :is(td,th):is(:nth-child(3),:nth-child(5),:nth-child(n+7):nth-child(-n+11)){display:none}
+.reply-list td {white-space:normal;overflow-wrap:anywhere}
+@media(max-width:850px){
+ .reply-list,.reply-list tbody,.reply-list tr,.reply-list td {display:block;width:100%}
+ .reply-list thead {display:none}
+ .reply-list td {padding:8px 16px;border:0}
+ .reply-list tr {padding:12px 0;border-top:1px solid #ccd6df}
+}
+</style>
+</head>
   <body>
     <main class="page-shell">
       <header class="page-header">
@@ -14,6 +25,7 @@
           <p class="eyebrow">Internal use only</p>
           <h1>Jason在洛杉矶</h1>
           <p class="subtitle">Recent customer inquiries</p>
+          <a href="/dashboard">All leads</a> · <a href="/dashboard?view=replies">Customer Inquiries · Quick replies</a>
         </div>
         <div class="count-card" aria-label="Inquiry count">
           <span class="count">{{ inquiries | length }}</span>
@@ -50,7 +62,7 @@
       <section class="table-card" aria-label="Lead list">
         <div class="section-header table-title"><div><p class="eyebrow">Lead list</p><h2>Recent leads</h2></div></div>
         <div class="table-scroll">
-          <table>
+          <table{% if request.query_params.get('view') == 'replies' %} class="reply-list"{% endif %}>
             <thead>
               <tr>
                 <th>Customer</th>
@@ -70,12 +82,12 @@
             <tbody>
               {% for inquiry in inquiries %}
               <tr>
-                <td>{{ inquiry.customer_name }}</td>
-                <td>{{ inquiry.contact }}</td>
+                <td>{% if inquiry.quick %}<strong>Reply requested</strong><br>{% endif %}{{ inquiry.customer_name }}</td>
+                <td>{{ inquiry.contact }}{% if inquiry.reply_email %}<br>{{ inquiry.reply_email }}{% endif %}</td>
                 <td>{{ inquiry.source }}</td>
-                <td><select class="lead-status" data-lead-id="{{ inquiry.lead_id }}" aria-label="Status for {{ inquiry.customer_name }}">{% for status in ["NEW", "QUOTED", "WAITING", "CONFIRMED", "COMPLETED", "LOST"] %}<option value="{{ status }}"{% if inquiry.status == status %} selected{% endif %}>{{ status }}</option>{% endfor %}</select><span class="status-save" aria-live="polite"></span></td>
+                <td><select class="lead-status" data-lead-id="{{ inquiry.lead_id }}" aria-label="Status for {{ inquiry.customer_name }}">{% for status in ["NEW", "QUOTED", "WAITING", "CONFIRMED", "COMPLETED", "LOST"] %}<option value="{{ status }}"{% if inquiry.status == status %} selected{% endif %}>{{ {'WAITING':'CONTACTED','LOST':'CLOSED'}.get(status,status) if inquiry.quick else status }}</option>{% endfor %}</select><span class="status-save" aria-live="polite"></span></td>
                 <td>{{ inquiry.inquiry_type }}</td>
-                <td>{{ inquiry.route }}</td>
+                <td>{{ inquiry.route }}{% if inquiry.notes %}<details><summary>View itinerary</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:34rem">{{ inquiry.notes }}</div></details>{% endif %}</td>
                 <td>{{ inquiry.suggested_price }}</td>
                 <td>{{ inquiry.price_range }}</td>
                 <td><span class="pricing-source">{{ inquiry.pricing_source }}</span></td>

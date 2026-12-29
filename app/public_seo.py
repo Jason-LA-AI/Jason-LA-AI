@@ -131,7 +131,7 @@ Private family rides to hotels and Disneyland. Confirm multiple trips in advance
 {p['booking_method']} [Get an estimate]({p['quote_url']}).
 
 ## Contact
-[Contact Jason]({p['contact_url']}) by phone, WeChat or LINE.
+[Contact Jason]({p['contact_url']}) through the callback form, WeChat or LINE.
 
 ## Useful Website Pages
 - [Home]({p['website']})

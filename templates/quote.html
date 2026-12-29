@@ -10,6 +10,7 @@
 {% block extra_css %}<link rel="stylesheet" href="/static/quote.css?v=20261009-1">{% endblock %}
 
 {% block content %}
+<p style="text-align:center"><a href="/contact#reply">Skip the quote — request a text or email</a></p>
 <main class="quote-page">
   <section class="quote-shell" aria-labelledby="quote-title">
     <header class="quote-header">
@@ -64,7 +65,7 @@
           <fieldset class="choice-fieldset"><legend>Oversized items</legend><div class="choice-grid choice-grid--two" data-choice-group="oversizedItems"><button class="choice-card choice-card--compact" type="button" data-value="YES" aria-pressed="false">Yes</button><button class="choice-card choice-card--compact" type="button" data-value="NO" aria-pressed="false">No</button></div><p class="field-error" data-error-for="oversizedItems" role="alert"></p></fieldset>
         </div>
         <p class="field-error" data-error-for="estimateRequest" role="alert"></p>
-        <p class="estimate-error-contact" id="estimateErrorContact" hidden>Prefer not to retry? <a href="/contact">Contact Jason directly</a>{% if phone_number %}, <a href="tel:{{ phone_number }}">call</a>, or <a href="sms:{{ phone_number }}">text</a>{% endif %}.</p>
+        <p class="estimate-error-contact" id="estimateErrorContact" hidden>Prefer not to retry? <a href="/contact">Contact Jason directly</a>.</p>
       </div>
 
       <button class="primary-button next-button" id="continueButton" type="button">Next: Get Estimate</button>
@@ -99,7 +100,7 @@
           <div class="quote-contact-links">
             <a href="/contact">Contact Jason</a>
             {% if telegram_url %}<a href="{{ telegram_url }}" target="_blank" rel="noopener noreferrer">Telegram</a>{% endif %}
-            {% if phone_number %}<a href="tel:{{ phone_number }}">Call</a><a href="sms:{{ phone_number }}">Text</a>{% endif %}
+
             {% if email_address %}<a href="mailto:{{ email_address }}">Email</a>{% endif %}
             {% if wechat_id %}<button class="contact-link-button" type="button" data-copy-contact="{{ wechat_id }}" data-copy-label="WeChat ID">Copy WeChat ID</button>{% endif %}
             {% if line_url %}<a href="{{ line_url }}" target="_blank" rel="noopener noreferrer">Open LINE</a>{% elif line_id %}<button class="contact-link-button" type="button" data-copy-contact="{{ line_id }}" data-copy-label="LINE ID">Copy LINE ID</button>{% endif %}
@@ -123,7 +124,7 @@
           <aside class="quote-contact-cta quote-contact-cta--compact" aria-label="Direct contact fallback">
             <div class="quote-contact-links">
               <a href="/contact">Contact Jason</a>
-              {% if phone_number %}<a href="tel:{{ phone_number }}">Call</a><a href="sms:{{ phone_number }}">Text</a>{% endif %}
+
               {% if email_address %}<a href="mailto:{{ email_address }}">Email</a>{% endif %}
               {% if wechat_id %}<button class="contact-link-button" type="button" data-copy-contact="{{ wechat_id }}" data-copy-label="WeChat ID">Copy WeChat ID</button>{% endif %}
               {% if line_url %}<a href="{{ line_url }}" target="_blank" rel="noopener noreferrer">Open LINE</a>{% elif line_id %}<button class="contact-link-button" type="button" data-copy-contact="{{ line_id }}" data-copy-label="LINE ID">Copy LINE ID</button>{% endif %}

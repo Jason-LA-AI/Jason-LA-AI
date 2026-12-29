@@ -6,6 +6,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.dashboard import STATIC_DIRECTORY, router as dashboard_router
+from app.api.replies import router as reply_router
 from app.api.router import api_router
 from app.config.settings import settings
 
@@ -35,6 +36,7 @@ def create_application() -> FastAPI:
     )
     application.include_router(api_router, prefix=settings.api_prefix)
     application.include_router(dashboard_router)
+    application.include_router(reply_router)
     if settings.is_production:
         application.add_middleware(
             TrustedHostMiddleware,
