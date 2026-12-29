@@ -76,6 +76,9 @@
       let body = null;
       try { body = await response.json(); } catch (_) {}
       if (!response.ok) throw new EstimateRequestError(body?.error?.message || "Unable to submit your request. Please try again.");
+      if (body?.order_id && body.quote_request_status === "PENDING_JASON_REVIEW") {
+        document.dispatchEvent(new Event("quote-request-accepted"));
+      }
       window.location.assign(`/quote/confirmation?reference=${encodeURIComponent(body.order_id)}`);
     } catch (error) {
       setError("contact", error instanceof EstimateRequestError ? error.message : "Unable to submit your request. Please try again.");
@@ -176,6 +179,7 @@
     document.getElementById("submitRequestButton").disabled = ambiguous;
     const manual = estimate.status === "MANUAL_REVIEW_REQUIRED";
     const hasRange = estimate.estimated_min_amount != null && estimate.estimated_max_amount != null;
+    if (hasRange) document.dispatchEvent(new Event("quote-range-ready"));
     const fareReviewRequired = !hasRange;
     const fallbackFareReviewMessage = "Jason will review the exact route and confirm the fare.";
     const fareReviewMessage = !hasRange && Array.isArray(estimate.notices) && estimate.notices[0] ? estimate.notices[0] : fallbackFareReviewMessage;

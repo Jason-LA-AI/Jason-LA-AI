@@ -1,13 +1,12 @@
 """Public pages and internal dashboard."""
 
 
+import secrets
 from datetime import datetime, timezone
 from pathlib import Path
-import secrets
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
-
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
@@ -16,17 +15,18 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-
-from app.database.session import get_db_session
+from app import public_seo
 from app.config.settings import settings
+from app.database.session import get_db_session
 from app.models.customer import Customer
 from app.models.lead import Lead
 from app.models.order import Order
 from app.models.quote import Quote
 from app.schemas.manual_lead import ManualLeadCreate, ManualLeadStatusUpdate
-from app.services.manual_lead_service import create_manual_lead, update_manual_lead_status
-
-
+from app.services.manual_lead_service import (
+    create_manual_lead,
+    update_manual_lead_status,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -51,7 +51,9 @@ templates.env.globals.update(
     telegram_url=(f"https://t.me/{telegram_username}" if telegram_username else None),
     xiaohongshu_url=settings.xiaohongshu_url,
     facebook_url=settings.facebook_url,
-    site_url=settings.site_url.rstrip("/"),
+    site_url=public_seo.BASE,
+    profile=public_seo.PROFILE,
+    graph=public_seo.graph,
 )
 
 
@@ -133,6 +135,7 @@ def update_dashboard_lead_status(
 
 @router.get(
     "/",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -149,6 +152,7 @@ def home(
 
 @router.get(
     "/stories",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -164,6 +168,7 @@ def stories_page(
 
 @router.get(
     "/gallery",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -176,6 +181,7 @@ def gallery_page(request: Request) -> HTMLResponse:
 
 @router.get(
     "/services",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -191,6 +197,7 @@ def services_page(
 
 @router.get(
     "/private-car-service",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -205,6 +212,7 @@ def private_car_service_page(request: Request) -> HTMLResponse:
 
 @router.get(
     "/ont-airport-transportation",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -219,6 +227,7 @@ def ont_airport_transportation_page(request: Request) -> HTMLResponse:
 
 @router.get(
     "/student-airport-pickup",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -234,6 +243,7 @@ def student_airport_pickup_page(request: Request) -> HTMLResponse:
 
 @router.get(
     "/quote",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -259,31 +269,24 @@ def quote_confirmation_page(request: Request) -> HTMLResponse:
 
 @router.get("/robots.txt", response_class=PlainTextResponse, include_in_schema=False)
 def robots() -> str:
-    return f"User-agent: *\nAllow: /\nDisallow: /dashboard\nSitemap: {settings.site_url.rstrip('/')}/sitemap.xml\n"
+    return public_seo.robots()
+
+
+@router.get("/business-profile.json", include_in_schema=False)
+def business_profile():
+    return public_seo.PROFILE
+
+
+@router.get("/llms.txt", response_class=PlainTextResponse, include_in_schema=False)
+def llms() -> str:
+    return public_seo.guide()
 
 
 @router.get("/sitemap.xml", include_in_schema=False)
 def sitemap() -> Response:
-    base = settings.site_url.rstrip("/")
-    paths = (
-        "/",
-        "/services",
-        "/private-car-service",
-        "/ont-airport-transportation",
-        "/student-airport-pickup",
-        "/vehicle",
-        "/stories",
-        "/gallery",
-        "/quote",
-        "/contact",
-        "/areas",
-    )
-    urls = "".join(f"<url><loc>{base}{path}</loc></url>" for path in paths)
-    return Response(
-        content=f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
-        media_type="application/xml",
-    )
-
+    paths = {route.path for route in router.routes
+             if "public-page" in getattr(route, "tags", []) and "{" not in route.path}
+    return Response(public_seo.sitemap(paths), media_type="application/xml")
 
 
 @router.get(
@@ -303,6 +306,7 @@ def chat_page(
 
 @router.get(
     "/contact",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -319,6 +323,7 @@ def contact_page(
 
 @router.get(
     "/vehicle",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )
@@ -335,6 +340,7 @@ def vehicle_page(
 
 @router.get(
     "/areas",
+    tags=["public-page"],
     response_class=HTMLResponse,
     include_in_schema=False,
 )

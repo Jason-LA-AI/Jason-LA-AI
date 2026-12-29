@@ -30,15 +30,15 @@
           Disneyland transportation
           ">
     <link rel="canonical" href="{{ site_url }}{{ request.url.path }}">
-    <meta property="og:title" content="{% block og_title %}Jason Transportation | Los Angeles Private Driver{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}Private airport transportation in Los Angeles, including LAX, Ontario Airport, Disneyland and San Diego rides.{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ self.title()|trim }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ self.description()|trim }}{% endblock %}">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="{{ site_url }}{{ request.url.path }}">
     <meta property="og:image" content="{{ site_url }}/static/images/service/01-airport-pickup.webp">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}Jason Transportation | Los Angeles Private Driver{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}Private airport transportation in Los Angeles, including LAX, Ontario Airport, Disneyland and San Diego rides.{% endblock %}">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ self.title()|trim }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{{ self.description()|trim }}{% endblock %}">
     <meta name="twitter:image" content="{{ site_url }}/static/images/service/01-airport-pickup.webp">
     {% block robots_meta %}{% endblock %}
 
@@ -46,29 +46,10 @@
     <link rel="stylesheet" href="/static/home.css?v=20260807-2">
     {% block extra_css %}{% endblock %}
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<script type="application/ld+json">
-
-{
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "Jason-LA",
-  "url": "https://jason-la.com",
-  "description": "Private airport transportation personally driven by Jason for LAX and Ontario Airport, with Chinese and English communication.",
-  "areaServed": [
-    "Los Angeles County",
-    "Orange County",
-    "San Diego County"
-  ],
-  "serviceType": [
-    "Airport Transportation",
-    "Private Driver Service",
-    "Disneyland Transportation",
-    "Long Distance Transportation"
-  ]
-}
-
-</script>
-
+{% if request.url.path not in ['/chat', '/quote/confirmation'] %}
+<script type="application/ld+json">{{ graph(request.url.path, self.title()|trim, self.description()|trim)|tojson }}</script>
+<script defer src="/static/discovery.js"></script>
+{% endif %}
 </head>
 
 

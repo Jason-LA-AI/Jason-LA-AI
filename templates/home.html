@@ -69,5 +69,12 @@
   </div>
 </section>
 
+<section class="wide-section" lang="en">
+  <h2>Family airport transportation in Southern California</h2>
+  <p>I'm Jason, the independent owner-driver of Jason-LA. I speak English and Mandarin Chinese and drive a <a href="/vehicle">{{ profile.vehicle }}</a> throughout Greater Los Angeles.</p>
+  <p>I meet families and <a href="/student-airport-pickup">students</a> at {% for code, airport in profile.airports.items() %}{{ airport }} ({{ code }}){{ ", " if not loop.last else "." }}{% endfor %} I track your flight and help with luggage.</p>
+  <p>For Disneyland, hotel-to-hotel transfers or long-distance rides, <a href="/contact">contact me</a> by phone, WeChat or LINE. Please confirm child seats and multi-trip arrangements with me in advance. The <a href="/quote">online quote</a> is an estimate. I confirm the final fare personally.</p>
+</section>
+
 <section class="cta-section"><h2>Ready to plan your airport ride?</h2><p>Get a quick estimate, see real trip examples, or follow Jason's latest service updates.</p><div class="home-actions"><a class="home-button home-button--primary" href="/quote">Get a Quote</a><a class="home-button home-button--secondary" href="/stories">Real Trip Stories</a><a class="home-button home-button--secondary" href="/contact">Contact Jason</a></div>{% if xiaohongshu_url or facebook_url %}<div class="social-actions" aria-label="Follow Jason">{% if xiaohongshu_url %}<a href="{{ xiaohongshu_url }}" target="_blank" rel="noopener noreferrer">Xiaohongshu 小红书</a>{% endif %}{% if facebook_url %}<a href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer">Facebook</a>{% endif %}</div>{% endif %}</section>
 {% endblock %}
