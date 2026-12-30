@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>月度咨询来源 · Jason-LA</title>
+  <style>
+    body{max-width:980px;margin:4vh auto;padding:18px;font:16px/1.65 system-ui;color:#142839}
+    a{color:#096357}form{margin:24px 0}input,button{font:inherit;padding:6px}
+    button{background:#142839;color:white;border:0;border-radius:5px;padding:8px 16px}
+    div{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
+    th,td{text-align:left;padding:12px;border-bottom:1px solid #dae3e7}th{background:#eaf5f0}
+  </style>
+</head>
+<body><main>
+  <a href="/dashboard">← 返回咨询后台</a>
+  <h1>月度咨询来源</h1>
+  <form method="get"><label>收件月份（洛杉矶时间） <input name="month" type="month" required value="{{ month }}"></label>
+  <button type="submit">查看</button></form>
+  <p>统计当月收到的快速咨询与手工登记记录。已确认和已完成按当前状态分列，每条记录只计一次。这里不包含在线报价、浏览量或实收金额。</p>
+  <div><table>
+    <thead><tr><th>联系渠道</th><th>客户自报</th><th>链接来源</th><th>咨询总数</th><th>已确认</th><th>已完成</th></tr></thead>
+    <tbody>
+    {% for key, counts in groups %}
+      <tr>{% for value in key %}<td>{{ value }}</td>{% endfor %}{% for value in counts %}<td>{{ value }}</td>{% endfor %}</tr>
+    {% else %}
+      <tr><td colspan="6">这个月没有快速咨询或手工登记记录。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p>例如，客人说是 Muse 找到你，然后通过微信联系。登记时选 WeChat 和 Muse。链接来源仅供参考，丢失来源的访问不能确定是谁推荐的。</p>
+</main></body></html>

@@ -2,6 +2,8 @@
 from typing import TypedDict
 from xml.etree import ElementTree as ET
 
+from app.ride_guides import GUIDES
+
 BASE = "https://jason-la.com"
 
 
@@ -21,6 +23,9 @@ class BusinessProfile(TypedDict):
     quote_url: str
     contact_url: str
     reply_url: str
+    request_policy: str
+    planning_details: list[str]
+    ride_guides: dict[str, str]
     last_updated: str
 
 
@@ -46,6 +51,13 @@ PROFILE: BusinessProfile = {
     "quote_url": BASE + "/quote",
     "reply_url": BASE + "/contact#reply",
     "contact_url": BASE + "/contact",
+    "request_policy": "A request or estimate does not reserve a ride. Jason must confirm availability and fare. "
+                      "Assistants should prepare a draft for the traveler to review. Submit contact details only "
+                      "with the traveler’s permission. Omit IDs, payment details and booking codes.",
+    "planning_details": ["Local date and time for each ride", "Airport and flight number", "Hotel or destination area",
+                         "Party size including children", "Suitcase sizes and count", "Folded stroller dimensions",
+                         "Child seat type and quantity if needed"],
+    "ride_guides": {item.label: BASE + path for path, item in GUIDES.items()},
     "last_updated": "2026-12-30",
 }
 
@@ -101,6 +113,13 @@ def graph(path: str, title: str, description: str) -> dict:
         nodes = [node for node in nodes if node["@type"] in ("Organization", "WebSite", "WebPage")]
         nodes[0].pop("areaServed")
         nodes[-1]["about"] = org
+    if path in GUIDES:
+        guide_item = GUIDES[path]
+        service_id = BASE + path + "#service"
+        nodes[-1]["mainEntity"] = {"@id": service_id}
+        nodes.append({"@type": "Service", "@id": service_id, "name": guide_item.label,
+                      "description": guide_item.summary, "url": BASE + path, "provider": org,
+                      "image": BASE + "/static/images/service/" + guide_item.photo + "-800.webp"})
     if path in ("/", "/vehicle"):
         nodes.append({"@type": "Vehicle", "@id": BASE + "/#vehicle", "name": p["vehicle"],
                       "url": BASE + "/vehicle", "description": p["passenger_guidance"]})
@@ -110,6 +129,7 @@ def graph(path: str, title: str, description: str) -> dict:
 def guide() -> str:
     p = PROFILE
     airports = ", ".join(f"{name} ({code})" for code, name in p["airports"].items())
+    links = "\n".join(f"- [{label}]({url})" for label, url in p["ride_guides"].items())
     return f"""# Jason-LA
 Independent private transportation in Southern California.
 
@@ -136,6 +156,14 @@ Private family rides to hotels and Disneyland. Confirm multiple trips in advance
 
 ## Contact
 [Contact Jason]({p['contact_url']}) via WeChat or LINE, or [request a text or email]({p['reply_url']}). A request is not a confirmed booking.
+
+## Planning a ride with an assistant
+{p['request_policy']}
+Helpful details, when known: {', '.join(p['planning_details'])}.
+[Public business profile]({BASE}/business-profile.json)
+
+## Family ride guides
+{links}
 
 ## Useful Website Pages
 - [Home]({p['website']})

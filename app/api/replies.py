@@ -19,6 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config.settings import settings
+from app.discovery import REPORTED, TAGS, record_inquiry
 from app.database.session import get_db_session
 from app.models.customer import Customer
 from app.models.lead import Lead
@@ -105,6 +106,11 @@ def receive(request: Request, tasks: BackgroundTasks, raw=Depends(read_form),
             raise ValueError
         if data.pop("website", "") or any("\x00" in v for v in data.values()):
             raise ValueError
+        # Attribution must never affect duplicate detection or block a genuine request.
+        reported = data.pop("reported", "")
+        channel = data.pop("channel", "")
+        reported = reported if reported in REPORTED else "UNKNOWN"
+        channel = channel if channel in TAGS else "UNKNOWN"
         form = Reply.model_validate(data)
         phone = re.sub(r"[ ().-]", "", form.phone)
         if phone and not re.fullmatch(r"(?:[2-9]\d{9}|1[2-9]\d{9}|\+[1-9]\d{7,14})", phone, re.ASCII):
@@ -123,6 +129,7 @@ def receive(request: Request, tasks: BackgroundTasks, raw=Depends(read_form),
                 status="NEW", received_at=now, next_action="REPLY_TO_GUEST", next_action_owner="JASON",
                 idempotency_key=key, route_summary=str(form.travel) if form.travel else None,
                 customer_message_summary=form.message, analysis_result={
+                    "reported_source": reported, "discovery_channel": channel,
                     "quick_reply": True, "manual_status": "NEW", "consent": "reply_only_v1",
                     "consented_at": now.isoformat()})
     try:
@@ -145,5 +152,6 @@ def receive(request: Request, tasks: BackgroundTasks, raw=Depends(read_form),
     else:
         tasks.add_task(notify)
         log.info("quick_reply saved")
+        record_inquiry(request, reported, channel)
     return RedirectResponse("/contact?reply=received#reply", status_code=303,
                             headers={"Cache-Control": "no-store"})

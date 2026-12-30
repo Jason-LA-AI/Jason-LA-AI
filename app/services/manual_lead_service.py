@@ -64,6 +64,7 @@ def create_manual_lead(db: Session, request: ManualLeadCreate) -> Lead:
         analysis_result={
             "extracted_information": extracted,
             "manual_status": request.status.value,
+            "reported_source": request.reported_source or "UNKNOWN",
         },
         customer_message_summary=request.notes,
         route_summary=route_summary,

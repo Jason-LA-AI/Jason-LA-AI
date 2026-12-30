@@ -19,13 +19,19 @@
 <p>For a text, leave your mobile number. An email alone works too. No estimate required. 手机或邮箱任选一项。</p>
 <form accept-charset="UTF-8" action="/request-reply" method="post">
 <input type="hidden" hidden name="website" tabindex="-1" autocomplete="off">
+<input type="hidden" hidden name="channel" value="{{ referral(request)[1] }}">
 <label>Mobile number · 手机（推荐）<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="US number or +country code"></label>
 <label>Email · 邮箱<input type="email" name="email" autocomplete="email" maxlength="254"></label>
-<details id="trip-details"><summary>＋ Add trip details or paste an AI itinerary · 选填</summary>
+<details id="trip-details"><summary>＋ Add trip details, an AI itinerary or how you found me · 选填</summary>
 <label>Name · 称呼<input name="name" maxlength="100" autocomplete="name"></label>
 <label>Travel date · 用车日期<input type="date" name="travel"></label>
 <label>Message · 行程或留言<textarea name="message" rows="5" maxlength="4000" placeholder="Paste your travel plan from Muse, ChatGPT or another assistant. Omit payment details, IDs and booking codes."></textarea></label>
 <p>Leave out payment details, IDs and booking codes. &#35831;&#21247;&#31896;&#36148;&#25903;&#20184;&#20449;&#24687;&#12289;&#35777;&#20214;&#21495;&#25110;&#39044;&#35746;&#30721;&#12290;</p>
+<label>How did you find Jason? · 从哪里找到我？（选填）
+<select name="reported" style="width:100%;padding:10px;font:inherit;color:#142238;background:white;border:1px solid #9caebe;border-radius:8px">
+<option value="">Optional · 可跳过</option>
+{% for code, label in reported_channels.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+</select></label>
 </details>
 <label><input type="checkbox" required name="consent" value="yes"> I agree to receive texts or emails from Jason about this request only. No marketing. 同意仅就本次咨询接收短信或邮件。</label>
 <button type="submit">Request a Reply · 提交咨询</button>

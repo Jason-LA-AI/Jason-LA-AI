@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{{ url_for('static', path='/dashboard.css') }}">
   <style>
 .reply-list {min-width:0;width:100%;table-layout:fixed}
-.reply-list :is(td,th):is(:nth-child(3),:nth-child(5),:nth-child(n+7):nth-child(-n+11)){display:none}
+.reply-list :is(td,th):is(:nth-child(5),:nth-child(n+7):nth-child(-n+11)){display:none}
 .reply-list td {white-space:normal;overflow-wrap:anywhere}
 @media(max-width:850px){
  .reply-list,.reply-list tbody,.reply-list tr,.reply-list td {display:block;width:100%}
@@ -25,7 +25,7 @@
           <p class="eyebrow">Internal use only</p>
           <h1>Jason在洛杉矶</h1>
           <p class="subtitle">Recent customer inquiries</p>
-          <a href="/dashboard">All leads</a> · <a href="/dashboard?view=replies">Customer Inquiries · Quick replies</a>
+          <a href="/dashboard">All leads</a> · <a href="/dashboard/discovery">Monthly sources · 月度来源</a> · <a href="/dashboard?view=replies">Customer Inquiries · Quick replies</a>
         </div>
         <div class="count-card" aria-label="Inquiry count">
           <span class="count">{{ inquiries | length }}</span>
@@ -42,6 +42,10 @@
           <div class="form-grid">
             <label><span>Customer name *</span><input name="customer_name" maxlength="150" required></label>
             <label><span>Source *</span><select name="source" required><option value="">Select source</option><option value="FACEBOOK">Facebook</option><option value="XIAOHONGSHU">Xiaohongshu</option><option value="PHONE">Phone</option><option value="WECHAT">WeChat</option><option value="OTHER">Other</option></select></label>
+            <label><span>How did they find you? · 客户自报</span>
+              <select name="reported_source"><option value="">Unknown</option>
+                {% for code, label in reported_channels.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+              </select></label>
             <label><span>Status *</span><select name="status" required><option value="NEW">New</option><option value="QUOTED">Quoted</option><option value="WAITING">Waiting</option><option value="CONFIRMED">Confirmed</option><option value="COMPLETED">Completed</option><option value="LOST">Lost</option></select></label>
             <label><span>Phone</span><input name="phone" type="tel" maxlength="30"></label>
             <label><span>WeChat</span><input name="wechat" maxlength="255"></label>
@@ -84,7 +88,10 @@
               <tr>
                 <td>{% if inquiry.quick %}<strong>Reply requested</strong><br>{% endif %}{{ inquiry.customer_name }}</td>
                 <td>{{ inquiry.contact }}{% if inquiry.reply_email %}<br>{{ inquiry.reply_email }}{% endif %}</td>
-                <td>{{ inquiry.source }}</td>
+                <td>{{ inquiry.source }}
+                  {% if inquiry.reported %}<br>Guest · {{ inquiry.reported }}{% endif %}
+                  {% if inquiry.quick and inquiry.channel and inquiry.channel != 'UNKNOWN' %}<br>Link · {{ inquiry.channel }}{% endif %}
+                </td>
                 <td><select class="lead-status" data-lead-id="{{ inquiry.lead_id }}" aria-label="Status for {{ inquiry.customer_name }}">{% for status in ["NEW", "QUOTED", "WAITING", "CONFIRMED", "COMPLETED", "LOST"] %}<option value="{{ status }}"{% if inquiry.status == status %} selected{% endif %}>{{ {'WAITING':'CONTACTED','LOST':'CLOSED'}.get(status,status) if inquiry.quick else status }}</option>{% endfor %}</select><span class="status-save" aria-live="polite"></span></td>
                 <td>{{ inquiry.inquiry_type }}</td>
                 <td>{{ inquiry.route }}{% if inquiry.notes %}<details><summary>View itinerary</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:34rem">{{ inquiry.notes }}</div></details>{% endif %}</td>

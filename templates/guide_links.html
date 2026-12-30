@@ -1,0 +1,5 @@
+<nav aria-label="Family ride guides" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;padding:20px;margin:auto;max-width:1100px">
+  {% for path, item in ride_guides.items() %}
+  <a href="{{ path }}" style="color:#115f54;font-weight:600;padding:6px 0">{{ item.label }} →</a>
+  {% endfor %}
+</nav>

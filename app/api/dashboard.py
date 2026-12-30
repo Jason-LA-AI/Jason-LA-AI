@@ -16,7 +16,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import public_seo
+from app.discovery import REPORTED, TAGS, referral
 from app.config.settings import settings
+from app.ride_guides import GUIDES
 from app.database.session import get_db_session
 from app.models.customer import Customer
 from app.models.lead import Lead
@@ -53,6 +55,9 @@ templates.env.globals.update(
     site_url=public_seo.BASE,
     profile=public_seo.PROFILE,
     graph=public_seo.graph,
+    ride_guides=GUIDES,
+    reported_channels=REPORTED,
+    referral=referral,
 )
 
 
@@ -266,6 +271,16 @@ def quote_confirmation_page(request: Request) -> HTMLResponse:
     )
 
 
+def ride_guide(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request=request, name="ride_guide.html",
+                                      context={"guide": GUIDES[request.url.path]})
+
+
+for guide_path in GUIDES:
+    router.add_api_route(guide_path, ride_guide, methods=["GET"], tags=["public-page"],
+                         name=guide_path[1:], response_class=HTMLResponse, include_in_schema=False)
+
+
 @router.get("/robots.txt", response_class=PlainTextResponse, include_in_schema=False)
 def robots() -> str:
     return public_seo.robots()
@@ -355,6 +370,45 @@ def areas_page(
 
 
 
+@router.get("/dashboard/discovery", response_class=HTMLResponse, include_in_schema=False)
+def monthly_sources(
+    request: Request,
+    month: str | None = None,
+    _: None = Depends(require_dashboard_auth),
+    db_session: Session = Depends(get_db_session),
+) -> HTMLResponse:
+    """Group quick replies and manual leads by the month they were received, Pacific time."""
+    month = month or datetime.now(DISPLAY_TIMEZONE).strftime("%Y-%m")
+    try:
+        start = datetime.strptime(month, "%Y-%m").replace(tzinfo=DISPLAY_TIMEZONE)
+        if not 2000 <= start.year <= 9998 or start.strftime("%Y-%m") != month:
+            raise ValueError
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Use YYYY-MM.") from None
+    end = start.replace(year=start.year + 1, month=1) if start.month == 12 else start.replace(month=start.month + 1)
+    fields = Lead.analysis_result
+    statement = select(
+        Lead.source, fields["reported_source"].astext, fields["discovery_channel"].astext,
+        fields["manual_status"].astext,
+    ).where(
+        Lead.received_at >= start, Lead.received_at < end,
+        (Lead.intake_method == "MANUAL") | Lead.idempotency_key.like("reply:%"),
+    )
+    groups = {}
+    for contact, reported, channel, stage in db_session.execute(statement):
+        key = (_display_source(contact), REPORTED.get(reported, "Unknown"),
+               channel if channel in TAGS else "UNKNOWN")
+        metrics = groups.setdefault(key, [0, 0, 0])
+        metrics[0] += 1
+        metrics[1] += int(stage == "CONFIRMED")
+        metrics[2] += int(stage == "COMPLETED")
+    return templates.TemplateResponse(
+        request=request, name="monthly_sources.html",
+        context={"month": month, "groups": sorted(groups.items())},
+        headers={"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow"},
+    )
+
+
 @router.get(
     "/dashboard",
     response_class=HTMLResponse,
@@ -441,6 +495,8 @@ def _build_inquiry_view(
     return {
 
         "quick": analysis.get("quick_reply") is True,
+        "reported": REPORTED.get(str(analysis.get("reported_source")), ""),
+        "channel": analysis.get("discovery_channel", ""),
         "notes": lead.customer_message_summary if analysis.get("quick_reply") else "",
         "reply_email": customer.email if analysis.get("quick_reply") and customer.phone_number else "",
         "lead_id": str(lead.id),

@@ -2,7 +2,9 @@
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.discovery import REPORTED
 
 
 class ManualLeadSource(StrEnum):
@@ -36,6 +38,7 @@ class ManualLeadCreate(BaseModel):
 
     customer_name: str = Field(min_length=1, max_length=150)
     source: ManualLeadSource
+    reported_source: str | None = None
     status: ManualLeadStatus = ManualLeadStatus.NEW
     phone: str | None = Field(default=None, max_length=30)
     wechat: str | None = Field(default=None, max_length=255)
@@ -46,6 +49,13 @@ class ManualLeadCreate(BaseModel):
     pickup: str | None = Field(default=None, max_length=255)
     destination: str | None = Field(default=None, max_length=255)
     notes: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("reported_source")
+    @classmethod
+    def reported_choice(cls, value: str | None) -> str | None:
+        if value is not None and value not in REPORTED:
+            raise ValueError("Use a listed discovery source.")
+        return value
 
     @model_validator(mode="after")
     def require_contact(self) -> "ManualLeadCreate":

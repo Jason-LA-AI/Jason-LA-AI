@@ -5,7 +5,7 @@ import re
 import sys
 from collections import Counter
 
-PATTERN = re.compile(r"quote_funnel event=(visit|estimate|manual|submitted|quote_submitted|sms_clicked|quote_started|quote_completed|contact_clicked|phone_clicked|email_clicked|wechat_clicked|line_clicked) source=(WEBSITE|FACEBOOK|XIAOHONGSHU|GOOGLE|REFERRAL|OTHER|UNKNOWN|CHATGPT|GEMINI|CLAUDE|PERPLEXITY|COPILOT|MUSE|BING|DIRECT)(?:\s|$)")
+PATTERN = re.compile(r"quote_funnel event=(visit|estimate|manual|submitted|quote_submitted|sms_clicked|quote_started|quote_completed|contact_clicked|phone_clicked|email_clicked|wechat_clicked|line_clicked) source=(WEBSITE|FACEBOOK|XIAOHONGSHU|GOOGLE|REFERRAL|OTHER|UNKNOWN|CHATGPT|GEMINI|CLAUDE|PERPLEXITY|COPILOT|MUSE|BING|DIRECT|WECHAT|LINE)(?:\s|$)")
 
 
 def main():

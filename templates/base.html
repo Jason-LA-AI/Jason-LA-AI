@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ 'en' if request.url.path in ['/', '/contact'] else 'zh-CN' }}">
+<html lang="{{ 'en' if request.url.path in ['/', '/contact', '/vehicle'] or request.url.path in ride_guides else 'zh-CN' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -29,6 +29,7 @@
           Ontario Airport transportation,
           Disneyland transportation
           ">
+    <link rel="describedby" type="application/json" title="Jason-LA business profile" href="{{ site_url }}/business-profile.json">
     <link rel="canonical" href="{{ site_url }}{{ request.url.path }}">
     <meta property="og:title" content="{% block og_title %}{{ self.title()|trim }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ self.description()|trim }}{% endblock %}">
@@ -48,7 +49,7 @@
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 {% if request.url.path not in ['/chat', '/quote/confirmation'] %}
 <script type="application/ld+json">{{ graph(request.url.path, self.title()|trim, self.description()|trim)|tojson }}</script>
-<script defer src="/static/discovery.js"></script>
+<script defer src="/static/discovery.js?v=3"></script>
 {% endif %}
 </head>
 

@@ -25,19 +25,20 @@
     <p class="eyebrow eyebrow--dark">YOUR PRIVATE RIDE</p>
     <h2 id="vehicle-intro-heading">Comfort for every airport trip</h2>
     <p>Jason personally drives every trip in a clean and quiet 2026 Toyota RAV4 Hybrid LE—ideal for airport pickups, family travel, and private transportation around Los Angeles.</p>
-    <div class="badge-list"><span>Hybrid SUV</span><span>1–4 passengers</span><span>Clean interior</span><span>中文沟通</span></div>
+    <div class="badge-list"><span>Hybrid SUV</span><span>Best for 1–3 guests</span><span>Clean interior</span><span>中文沟通</span></div>
   </div>
 </section>
 
 <section class="wide-section">
   <div class="section-heading"><div><p class="eyebrow eyebrow--dark">TRIP READY</p><h2>Space and service</h2></div></div>
   <div class="vehicle-details">
-    <article><h3>Passenger comfort</h3><p>Comfortable seating for 1–4 passengers, with a quiet hybrid ride for airport transfers and family trips.</p></article>
-    <article><h3>Luggage space</h3><p>Best suited for 2–3 large suitcases plus carry-on bags. Tell Jason in advance if you have oversized or extra luggage.</p></article>
+    <article><h3>Passenger comfort</h3><p>{{ profile.passenger_guidance }}</p></article>
+    <article><h3>Luggage space</h3><p>Send your bag count, suitcase sizes and folded stroller dimensions. I’ll check how they fit together before you book.</p></article>
     <article><h3>Family travel</h3><p>Child-seat needs and other family requirements can be requested during your quote for Jason to confirm.</p></article>
   </div>
 </section>
 
+{% include "guide_links.html" %}
 <section class="cta-section">
   <h2>Ready to reserve your ride?</h2>
   <p>Share your flight, destination, passenger count, and luggage details.</p>

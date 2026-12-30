@@ -1,21 +1,26 @@
 (() => {
-  if (/Googlebot|bingbot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Claude-SearchBot|GPTBot|ClaudeBot/i.test(navigator.userAgent)) return;
+  if (/Googlebot|bingbot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Claude-SearchBot|Perplexity-User|Claude-User|facebookexternalhit|Amazonbot|CCBot|GPTBot|ClaudeBot/i.test(navigator.userAgent)) return;
   const hosts = new Map(Object.entries({
     "chatgpt.com":"CHATGPT", "chat.openai.com":"CHATGPT", "perplexity.ai":"PERPLEXITY",
     "gemini.google.com":"GEMINI", "claude.ai":"CLAUDE", "copilot.microsoft.com":"COPILOT",
-    "google.com":"GOOGLE", "bing.com":"BING"
+    "google.com":"GOOGLE", "bing.com":"BING", "facebook.com":"FACEBOOK", "m.facebook.com":"FACEBOOK",
+    "l.facebook.com":"FACEBOOK", "xiaohongshu.com":"XIAOHONGSHU"
   }));
-  const utm = new URLSearchParams(location.search).get("utm_source")?.toLowerCase();
+  const tags = new URLSearchParams(location.search).getAll("utm_source");
+  const utm = tags.length === 1 ? (tags[0].toLowerCase() || "unknown") : tags.length ? "unknown" : "";
+  const allowed = [...hosts.values(), "MUSE", "WECHAT", "LINE"];
   const ref = document.referrer && new URL(document.referrer);
   const host = ref && ref.hostname.replace(/^www\./, "");
   let source = "DIRECT";
-  if (utm) source = hosts.get(utm) || ([...hosts.values(), "MUSE"].includes(utm.toUpperCase()) ? utm.toUpperCase() : "UNKNOWN");
+  if (utm) source = hosts.get(utm) || (allowed.includes(utm.toUpperCase()) ? utm.toUpperCase() : "UNKNOWN");
   else if (ref && ref.origin !== location.origin) source = hosts.get(host) || "OTHER";
   try {
     if (!utm && ref && ref.origin === location.origin) source = sessionStorage.getItem("jlaSource") || "UNKNOWN";
-    if (![...hosts.values(), "MUSE", "DIRECT", "OTHER", "UNKNOWN"].includes(source)) source = "UNKNOWN";
+    if (![...allowed, "DIRECT", "OTHER", "UNKNOWN"].includes(source)) source = "UNKNOWN";
     sessionStorage.setItem("jlaSource", source);
   } catch { /* Storage may be disabled. */ }
+  const channel = document.querySelector('#reply input[name="channel"]');
+  if (channel && (channel.value === "UNKNOWN" || utm)) channel.value = source;
   function record(event) {
     fetch("/api/v1/quote-funnel", {
       method:"POST", body:JSON.stringify({event, source}), keepalive:true,
@@ -37,7 +42,7 @@
   document.addEventListener("click", e => {
     const el = e.target.closest("a,button,img.contact-qr");
     if (!el) return;
-    if (el.pathname === "/contact") record("contact_clicked");
+    if (el.pathname === "/contact" || el.hash === "#reply") record("contact_clicked");
     else if (el.protocol === "sms:") record("sms_clicked");
     else if (el.protocol === "tel:") record("phone_clicked");
     else if (el.protocol === "mailto:") record("email_clicked");

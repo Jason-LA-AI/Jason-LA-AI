@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ guide.title }}{% endblock %}
+{% block description %}{{ guide.summary }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/ride-guide.css?v=3">{% endblock %}
+{% block content %}
+<main class="ride-guide">
+  <div class="rg-lead">
+    <div>
+      <span>JASON-LA &nbsp; / &nbsp; {{ guide.label }}</span>
+      <h1>{{ guide.heading }}</h1>
+      <p>{{ guide.summary }}</p>
+      <p lang="zh-CN">{{ guide.chinese }}</p>
+      <a class="rg-action" href="/contact#reply">Check with Jason</a>
+      <a href="/quote">Get an estimate</a>
+    </div>
+    <img src="/static/images/service/{{ guide.photo }}-800.webp" alt="{{ guide.alt }}" fetchpriority="high">
+  </div>
+  <div class="rg-content">
+    <article>
+      {% for question, answer in guide.questions %}
+      <h2>{{ question }}</h2>
+      <p>{{ answer }}</p>
+      {% endfor %}
+      <h2>A message you can adapt</h2>
+      <blockquote>{{ guide.example }}</blockquote>
+      <p>You can paste an itinerary from Muse or another assistant. Remove payment details, IDs and booking codes first.</p>
+    </article>
+    <aside>
+      <h2>Before you book</h2>
+      <p>I’m Jason, your driver. I speak English and Mandarin. I take advance requests only.</p>
+      <p><a href="/vehicle">{{ profile.vehicle }}</a>. {{ profile.passenger_guidance }}</p>
+      <p>{{ profile.booking_method }}</p>
+      <p>{{ profile.request_policy }}</p>
+      <a class="rg-action" href="/contact#reply">Request a text or email</a>
+      <nav aria-label="More trip guides">
+      {% for path, item in ride_guides.items() if path != request.url.path %}
+      <a href="{{ path }}">{{ item.label }} →</a>
+      {% endfor %}
+      </nav>
+    </aside>
+  </div>
+</main>
+{% endblock %}

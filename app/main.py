@@ -9,10 +9,13 @@ from app.api.dashboard import STATIC_DIRECTORY, router as dashboard_router
 from app.api.replies import router as reply_router
 from app.api.router import api_router
 from app.config.settings import settings
+from app.discovery import DOCUMENTS, record_read
+from app.ride_guides import GUIDES
 
 
 PUBLIC_CANONICAL_PATHS = frozenset(
     {
+        *GUIDES,
         "/areas",
         "/contact",
         "/gallery",
@@ -67,6 +70,14 @@ def create_application() -> FastAPI:
                 "script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; "
                 "form-action 'self'; frame-ancestors 'none'",
             )
+        if request.url.path in {"/", "/contact"}:
+            # A private response may contain a coarse attribution label from this request.
+            response.headers.setdefault("Cache-Control", "private, no-cache")
+        if (request.method == "GET"
+                and (request.url.path in PUBLIC_CANONICAL_PATHS
+                     or request.url.path == "/" or request.url.path in DOCUMENTS)
+                and not (request.url.path == "/contact" and request.query_params.get("reply") == "received")):
+            record_read(request, response.status_code)
         return response
     application.mount(
         "/static",

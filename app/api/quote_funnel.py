@@ -12,7 +12,7 @@ SOURCES = {"WEBSITE", "FACEBOOK", "XIAOHONGSHU", "GOOGLE", "REFERRAL", "OTHER", 
 
 EVENTS.update({"quote_started", "quote_completed", "contact_clicked", "phone_clicked",
                "email_clicked", "wechat_clicked", "line_clicked"})
-SOURCES.update({"CHATGPT", "PERPLEXITY", "GEMINI", "CLAUDE", "COPILOT", "MUSE", "BING", "DIRECT"})
+SOURCES.update({"CHATGPT", "PERPLEXITY", "GEMINI", "CLAUDE", "COPILOT", "MUSE", "BING", "DIRECT", "WECHAT", "LINE"})
 
 
 @router.post("", status_code=204)
