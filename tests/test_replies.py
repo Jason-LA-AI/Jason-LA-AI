@@ -86,3 +86,52 @@ def test_form_privacy(client, database_session):
     assert client.post("/request-reply", data={"phone": "2025550100", "consent": "yes"},
                        headers={"sec-fetch-site": "cross-site"}).status_code == 403
     database_session.add.assert_not_called()
+
+
+def test_trap_is_hidden_and_rejected(client, database_session):
+    for path in ("/", "/contact"):
+        html = client.get(path).text
+        assert '<input type="hidden" hidden name="website"' in html
+        assert 'input:not([type=checkbox]):not([hidden])' in html
+    response = client.post("/request-reply", data={
+        "email": "guest@example.org", "consent": "yes", "website": "spam"
+    })
+    assert response.status_code == 422
+    database_session.add.assert_not_called()
+
+
+def test_group_size_guidance(client):
+    profile = client.get("/business-profile.json").json()
+    assert "Best for 1–3 guests" in profile["passenger_guidance"]
+    assert profile["passenger_guidance"] in client.get("/llms.txt").text
+    assert "best for 1–3 guests" in client.get("/").text
+
+
+def test_airport_photo_privacy(client):
+    prefix = "/static/images/service/"
+    for stem in ("01-airport-pickup", "06-ont-pickup", "07-welcome-sign",
+                 "1212", "1515", "costco-shopping-sunset"):
+        for suffix in (".webp", "-800.webp"):
+            assert client.get(prefix + stem + suffix).status_code == 404
+        for page in ("/", "/gallery", "/contact", "/vehicle", "/stories", "/private-car-service"):
+            assert prefix + stem not in client.get(page).text
+    for stem in ("04-rav4-exterior", "ont-terminal2-baggage-claim", "ont-arrivals-rainbow"):
+        for suffix in (".webp", "-800.webp"):
+            assert client.get(prefix + stem + suffix).status_code == 200
+    assert client.get("/").text.count("westin-anaheim-rav4.webp") >= 3
+
+
+def test_real_trip_photographs(client):
+    home = client.get("/").text
+    gallery = client.get("/gallery").text
+    for stem in ("westin-anaheim-rav4", "westin-anaheim-evening",
+                 "lax-terminal-7-pickup", "family-stroller-luggage"):
+        assert stem in home and stem in gallery
+        for suffix in (".webp", "-800.webp"):
+            response = client.get("/static/images/service/" + stem + suffix)
+            assert response.status_code == 200
+            data = response.content
+            assert data[8:12] == b"WEBP"
+            assert b"EXIF" not in data and b"XMP " not in data
+    assert "Will the stroller fit?" in home
+    assert "Private hotel transfers in Anaheim" in home

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="{{ 'en' if request.url.path in ['/', '/contact'] else 'zh-CN' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -35,11 +35,11 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="{{ site_url }}{{ request.url.path }}">
-    <meta property="og:image" content="{{ site_url }}/static/images/service/01-airport-pickup.webp">
+    <meta property="og:image" content="{{ site_url }}/static/images/service/westin-anaheim-rav4.webp">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}{{ self.title()|trim }}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{{ self.description()|trim }}{% endblock %}">
-    <meta name="twitter:image" content="{{ site_url }}/static/images/service/01-airport-pickup.webp">
+    <meta name="twitter:image" content="{{ site_url }}/static/images/service/westin-anaheim-rav4.webp">
     {% block robots_meta %}{% endblock %}
 
 

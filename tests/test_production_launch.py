@@ -29,14 +29,14 @@ def test_homepage_acquisition_metadata_and_primary_cta(client: TestClient) -> No
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "洛杉矶机场接送 | LAX & ONT 中文司机 | Jason-LA" in response.text
-    assert "<h1>洛杉矶机场接送｜LAX &amp; ONT 中文私人司机</h1>" in response.text
+    assert "Los Angeles Airport Transfers for Families | 洛杉矶机场接送 | Jason-LA" in response.text
+    assert "<h1>Private airport rides for families visiting Los Angeles</h1>" in response.text
     assert 'content="https://jason-la.com/"' in response.text
     assert 'name="description"' in response.text
-    assert 'property="og:title" content="洛杉矶机场接送 | LAX & ONT 中文司机 | Jason-LA"' in response.text
+    assert 'property="og:title" content="Los Angeles Airport Transfers for Families | 洛杉矶机场接送 | Jason-LA"' in response.text
     assert 'name="twitter:card" content="summary_large_image"' in response.text
-    assert 'name="twitter:title" content="洛杉矶机场接送 | LAX & ONT 中文司机 | Jason-LA"' in response.text
-    assert 'href="/quote">立即查询价格</a>' in response.text
+    assert 'name="twitter:title" content="Los Angeles Airport Transfers for Families | 洛杉矶机场接送 | Jason-LA"' in response.text
+    assert 'href="/quote">Get an estimate</a>' in response.text
 
 
 def test_quote_metadata_and_non_search_flow_pages_are_noindex(client: TestClient) -> None:

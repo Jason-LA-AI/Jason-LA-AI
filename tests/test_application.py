@@ -142,7 +142,7 @@ def test_contact_channels_and_public_images_render(
     assert "ont-arrivals-rainbow-800.webp" in ont.text
     assert "ont-terminal2-baggage-claim-800.webp" in ont.text
     assert private_car.status_code == 200
-    assert "costco-shopping-sunset-800.webp" in private_car.text
+    assert "family-stroller-luggage-800.webp" in private_car.text
     assert "sonesta-hotel-transfer-800.webp" in private_car.text
 
     for path in (
@@ -151,7 +151,7 @@ def test_contact_channels_and_public_images_render(
         "/static/images/contact/line-qr.png",
         "/static/images/contact/line-qr-800.webp",
         "/static/images/contact/xiaohongshu-jasoninla.webp",
-        "/static/images/service/costco-shopping-sunset-800.webp",
+        "/static/images/service/family-stroller-luggage-800.webp",
         "/static/images/service/sonesta-hotel-transfer-800.webp",
         "/static/images/service/ont-arrivals-rainbow-800.webp",
         "/static/images/service/ont-terminal2-baggage-claim-800.webp",

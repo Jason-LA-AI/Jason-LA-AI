@@ -12,6 +12,7 @@ class BusinessProfile(TypedDict):
     business_model: str
     languages: list[str]
     vehicle: str
+    passenger_guidance: str
     service_types: list[str]
     airports: dict[str, str]
     service_areas: list[str]
@@ -19,6 +20,7 @@ class BusinessProfile(TypedDict):
     booking_method: str
     quote_url: str
     contact_url: str
+    reply_url: str
     last_updated: str
 
 
@@ -28,6 +30,7 @@ PROFILE: BusinessProfile = {
     "driver_name": "Jason",
     "business_model": "Independent Owner-Driver",
     "languages": ["English", "Mandarin Chinese"],
+    "passenger_guidance": "Best for 1–3 guests. Confirm luggage, strollers and child seats with Jason before booking.",
     "vehicle": "2026 Toyota RAV4 Hybrid",
     "service_types": [
         "Private airport transportation", "Family airport transportation",
@@ -39,10 +42,11 @@ PROFILE: BusinessProfile = {
                  "BUR": "Hollywood Burbank Airport", "SNA": "John Wayne Airport", "LGB": "Long Beach Airport"},
     "service_areas": ["Greater Los Angeles", "Southern California"],
     "family_services": ["Family airport transportation", "Child seats available upon confirmation"],
-    "booking_method": "Request an estimate or contact Jason directly. Jason confirms the trip and final fare.",
+    "booking_method": "Leave a mobile number or email to request a reply without an estimate. Paste multiple trips in one message. Jason confirms each date and fare before booking.",
     "quote_url": BASE + "/quote",
+    "reply_url": BASE + "/contact#reply",
     "contact_url": BASE + "/contact",
-    "last_updated": "2026-12-29",
+    "last_updated": "2026-12-30",
 }
 
 
@@ -71,7 +75,7 @@ def sitemap(paths: set[str]) -> bytes:
         ET.SubElement(entry, "loc").text = BASE + path
         # Only the homepage has a verified editorial revision date.
         if path == "/":
-            ET.SubElement(entry, "lastmod").text = "2026-12-29"
+            ET.SubElement(entry, "lastmod").text = "2026-12-30"
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
@@ -99,7 +103,7 @@ def graph(path: str, title: str, description: str) -> dict:
         nodes[-1]["about"] = org
     if path in ("/", "/vehicle"):
         nodes.append({"@type": "Vehicle", "@id": BASE + "/#vehicle", "name": p["vehicle"],
-                      "url": BASE + "/vehicle"})
+                      "url": BASE + "/vehicle", "description": p["passenger_guidance"]})
     return {"@context": "https://schema.org", "@graph": nodes}
 
 
@@ -119,7 +123,7 @@ Jason is an independent owner-driver who speaks {' and '.join(p['languages'])}.
 Private family rides to hotels and Disneyland. Confirm multiple trips in advance.
 
 ## Vehicle Information
-{p['vehicle']}
+{p['vehicle']}. {p['passenger_guidance']}
 
 ## Service Areas
 {', '.join(p['service_areas'])}. Hotel-to-hotel transfers and long-distance rides are available.
@@ -131,7 +135,7 @@ Private family rides to hotels and Disneyland. Confirm multiple trips in advance
 {p['booking_method']} [Get an estimate]({p['quote_url']}).
 
 ## Contact
-[Contact Jason]({p['contact_url']}) through the callback form, WeChat or LINE.
+[Contact Jason]({p['contact_url']}) via WeChat or LINE, or [request a text or email]({p['reply_url']}). A request is not a confirmed booking.
 
 ## Useful Website Pages
 - [Home]({p['website']})
