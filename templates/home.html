@@ -12,6 +12,7 @@
 .trip-intro>div{padding:clamp(28px,5vw,90px);align-self:center}
 .trip-intro h1{font:600 clamp(34px,4vw,68px)/1.05 Georgia,serif;letter-spacing:-.025em;margin:18px 0;text-wrap:balance;color:white}
 .trip-intro p{color:#e2eef5;font-size:17px;line-height:1.55;margin:12px 0}
+.trip-intro .fares-link{color:#ffda9c;text-underline-offset:4px;font-weight:600}
 .trip-intro small{color:#f9cf91;font-weight:700;letter-spacing:.12em}
 .trip-intro picture{position:relative;min-width:0}
 .trip-intro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 68%}
@@ -19,6 +20,7 @@
 .trip-intro nav a{padding:14px 18px;border:1px solid #a5b6c7;border-radius:8px;color:white;font-weight:600;text-decoration:none}
 .trip-intro nav a:first-child{background:#ffda9c;border-color:#ffda9c;color:#102338}
 .trip-intro nav a:hover{border-color:white;text-decoration:underline}
+@media(min-width:781px) and (max-width:1050px){.trip-intro>div{padding:24px}.trip-intro p{font-size:16px}.trip-intro nav a{font-size:14px;padding:12px}.trip-intro img{object-position:52% 68%}}
 @media(max-width:780px){.trip-intro{display:flex;flex-direction:column}.trip-intro picture{width:100%;aspect-ratio:4/3}.trip-intro img{object-position:50% 68%}.trip-intro nav a{flex:1;text-align:center;padding:13px 6px;font-size:14px}.trip-intro p{font-size:16px}}
 
 .ride-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:1130px;margin:40px auto;padding:0 20px}
@@ -35,11 +37,11 @@
 <div>
 <small>JASON-LA &nbsp; / &nbsp; BY APPOINTMENT</small>
 <h1>Private airport rides for families visiting Los Angeles</h1>
-<p>Flying into LAX, SNA or ONT? I’m Jason. I drive every confirmed ride myself, from airport pickups to hotel transfers in Anaheim and beyond.</p>
-<p lang="zh-CN">洛杉矶机场接送 · 中文沟通 · 提前预约</p>
+<p>I’m Jason. I drive you from LAX, SNA or ONT to your Anaheim hotel. Best for 1–3 guests. {{ profile.child_seats.terms }}</p>
+<p lang="zh-CN">洛杉矶机场接送 · 中文沟通 · 提前预约<br><a class="fares-link" lang="en" href="/airport-transfer-pricing">See one-way fares by route →</a></p>
 <nav aria-label="Plan your ride"><a href="#reply">Request a reply</a><a href="/quote">Get an estimate</a></nav>
 </div>
-<picture><source media="(min-width: 781px)" srcset="/static/images/service/westin-anaheim-rav4.webp"><img src="/static/images/service/westin-anaheim-rav4-800.webp" alt="Jason’s Toyota RAV4 at The Westin Anaheim Resort" width="1536" height="1152" fetchpriority="high"></picture>
+<picture><source media="(min-width: 781px)" srcset="/static/images/service/westin-anaheim-rav4-p42.webp"><img src="/static/images/service/westin-anaheim-rav4-p42-800.webp" alt="Jason’s Toyota RAV4 at The Westin Anaheim Resort" width="1536" height="1152" fetchpriority="high"></picture>
 </header>
 {% include "reply.html" %}
 
@@ -49,6 +51,8 @@
     <p class="eyebrow eyebrow--dark">MEET YOUR DRIVER</p><h2>Meet Jason</h2>
     <p>Hi, I'm Jason. I provide <a href="/private-car-service">private transportation throughout the Los Angeles area</a>.</p>
     <p>My 2026 Toyota RAV4 Hybrid is best for 1–3 guests. Tell me how many bags, strollers and child seats you need so I can check the fit.</p>
+    <p><a href="/airport-car-seats">Rear-facing, forward-facing or booster?</a> Let me know which you need for each ride.</p>
+    <p><a href="/ride-policies">Flight delays, waiting and cancellations</a> · <a href="/stories">My trip notes</a></p>
     <div class="badge-list"><span>Local Driver</span><span>English / 中文</span><span>Flight Tracking</span><span>Clean Hybrid SUV</span></div>
   </div>
 </section>
@@ -58,14 +62,14 @@
 <article>
 <img src="/static/images/service/family-stroller-luggage-800.webp" loading="lazy" alt="A folded stroller, suitcases and a backpack in Jason’s RAV4">
 <h2>Will the stroller fit?</h2>
-<p>This is how one family’s bags and folded stroller fit in my RAV4. For your trip, send the passenger count, suitcase sizes and folded stroller dimensions. Let me know if you need child seats, too.</p>
+<p>This is how one family’s bags and folded stroller fit in my RAV4. For your trip, send the passenger count, suitcase sizes and folded stroller dimensions. For four guests I check seating and bags together. I can’t take five passengers.</p>
 <a href="/contact#reply">Check luggage space with Jason →</a>
 </article>
 <article>
-<img src="/static/images/service/westin-anaheim-evening-800.webp" loading="lazy" alt="The Westin Anaheim Resort entrance in the evening">
+<img src="/static/images/service/westin-anaheim-evening-p42-800.webp" loading="lazy" alt="The Westin Anaheim Resort entrance in the evening">
 <h2>Private hotel transfers in Anaheim</h2>
 <p>Staying near Disneyland and moving to a coastal hotel later? Send your airport pickup, hotel stops and return flight in one message. I’ll check each date and confirm the fare before you book.</p>
-<a href="/contact#reply">Plan multiple rides →</a>
+<a href="/anaheim-dana-point-airport-transfers">See a three-ride itinerary →</a>
 </article>
 </section>
 {% include "guide_links.html" %}
@@ -83,11 +87,11 @@
   <div class="section-heading"><div><p class="eyebrow eyebrow--dark">BEHIND EVERY RIDE</p><h2>Real Service Photos</h2></div><a href="/gallery">View full gallery →</a></div>
   <div class="service-gallery service-gallery--preview">
     {% for filename, caption, alt in [
-      ('westin-anaheim-rav4.webp','Anaheim hotel pickup','Jason’s RAV4 outside The Westin Anaheim Resort'),
-      ('lax-terminal-7-pickup.webp','LAX Terminal 7','A nighttime pickup at Los Angeles International Airport'),
+      ('westin-anaheim-rav4-p42.webp','Anaheim hotel pickup','Jason’s RAV4 outside The Westin Anaheim Resort'),
+      ('lax-terminal-7-pickup-p42.webp','LAX Terminal 7','A nighttime pickup at Los Angeles International Airport'),
       ('family-stroller-luggage.webp','Stroller and luggage','A folded stroller and suitcases in the RAV4 cargo area'),
-      ('westin-anaheim-evening.webp','Anaheim after dark','Palm trees and lights at the Westin hotel entrance'),
-      ('04-rav4-exterior.webp','Ontario Airport','Jason’s RAV4 at Ontario Airport'),
+      ('westin-anaheim-evening-p42.webp','Anaheim after dark','Palm trees and lights at the Westin hotel entrance'),
+      ('04-rav4-exterior-p42.webp','Ontario Airport','Jason’s RAV4 at Ontario Airport'),
       ('02-rear-seats.webp','Rear seating','The RAV4 passenger seats')
     ] %}
     {% set stem = filename[:-5] %}

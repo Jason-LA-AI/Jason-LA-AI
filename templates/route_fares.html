@@ -1,0 +1,28 @@
+<div class="rg-fares">
+  <h2 id="ride-fares">One-way fares <span>USD per vehicle</span></h2>
+  {% if route_rows|selectattr('status', 'equalto', 'estimate')|list %}
+  <p>{{ profile.fare_guide.notes }}</p>
+  {% else %}
+  <p>Send the date, local time and hotel for each ride. I’ll confirm each one-way fare in writing, including gratuity.</p>
+  {% endif %}
+  <table aria-labelledby="ride-fares">
+    <thead><tr><th scope="col">Route</th><th scope="col">Estimate</th></tr></thead>
+    <tbody>
+    {% for row in route_rows %}
+      <tr>
+        <th scope="row">
+          {% if row.guide_path != request.url.path %}<a href="{{ row.guide_path }}">{% endif %}
+          {{ row.origin }} → {{ row.destination }}
+          {% if row.guide_path != request.url.path %}</a>{% endif %}
+        </th>
+        <td>{% if row.status == 'estimate' %}{{ row.display }}{% else %}<a href="/contact#reply" aria-label="Request a written quote for {{ row.origin }} to {{ row.destination }}">Ask Jason</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if route_rows|selectattr('status', 'equalto', 'manual_quote')|list %}
+  <p>“Ask Jason” means a written quote is needed. Send the route and dates for a personal reply.</p>
+  {% endif %}
+  <p lang="zh-CN">按车计单程，最终确认价含小费。机场费、停车、过路费和等待等细节请提前书面确认。</p>
+  <p><a href="/contact#reply">Request a written total →</a></p>
+</div>

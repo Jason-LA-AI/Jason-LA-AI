@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ guide.title }}{% endblock %}
 {% block description %}{{ guide.summary }}{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="/static/ride-guide.css?v=3">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/ride-guide.css?v=4">{% endblock %}
 {% block content %}
 <main class="ride-guide">
   <div class="rg-lead">
@@ -11,12 +11,18 @@
       <p>{{ guide.summary }}</p>
       <p lang="zh-CN">{{ guide.chinese }}</p>
       <a class="rg-action" href="/contact#reply">Check with Jason</a>
-      <a href="/quote">Get an estimate</a>
+      {% if route_rows %}<a href="#ride-fares">{% if route_rows|selectattr('status', 'equalto', 'estimate')|list %}See fares{% else %}How pricing works{% endif %} ↓</a>{% else %}<a href="/quote">Get an estimate</a>{% endif %}
     </div>
-    <img src="/static/images/service/{{ guide.photo }}-800.webp" alt="{{ guide.alt }}" fetchpriority="high">
+    <figure>
+      <img src="/static/images/service/{{ guide.photo }}-800.webp" alt="{{ guide.alt }}" fetchpriority="high">
+      {% if request.url.path == '/airport-car-seats' %}
+      <figcaption>My RAV4’s empty back row, shown without a child seat or booster.</figcaption>
+      {% endif %}
+    </figure>
   </div>
   <div class="rg-content">
     <article>
+      {% if route_rows %}{% include "route_fares.html" %}{% endif %}
       {% for question, answer in guide.questions %}
       <h2>{{ question }}</h2>
       <p>{{ answer }}</p>
@@ -32,12 +38,15 @@
       <p>{{ profile.booking_method }}</p>
       <p>{{ profile.request_policy }}</p>
       <a class="rg-action" href="/contact#reply">Request a text or email</a>
-      <nav aria-label="More trip guides">
-      {% for path, item in ride_guides.items() if path != request.url.path %}
-      <a href="{{ path }}">{{ item.label }} →</a>
-      {% endfor %}
+      <nav aria-label="Booking information">
+        {% if route_rows %}<a href="/quote">Try the airport estimator</a>{% endif %}
+        {% if request.url.path != '/airport-transfer-pricing' %}<a href="/airport-transfer-pricing">Compare route prices</a>{% endif %}
+        {% if request.url.path != '/ride-policies' %}<a href="/ride-policies">Waiting, delays and cancellations</a>{% endif %}
+        {% if request.url.path != '/airport-car-seats' %}<a href="/airport-car-seats">{{ profile.child_seats.terms }}</a>{% endif %}
+        <a href="/stories">Jason’s trip notes</a>
       </nav>
     </aside>
   </div>
+  {% include "guide_links.html" %}
 </main>
 {% endblock %}

@@ -115,17 +115,17 @@ def test_airport_photo_privacy(client):
             assert client.get(prefix + stem + suffix).status_code == 404
         for page in ("/", "/gallery", "/contact", "/vehicle", "/stories", "/private-car-service"):
             assert prefix + stem not in client.get(page).text
-    for stem in ("04-rav4-exterior", "ont-terminal2-baggage-claim", "ont-arrivals-rainbow"):
+    for stem in ("04-rav4-exterior-p42", "ont-terminal2-baggage-claim-p42", "ont-arrivals-rainbow-p42"):
         for suffix in (".webp", "-800.webp"):
             assert client.get(prefix + stem + suffix).status_code == 200
-    assert client.get("/").text.count("westin-anaheim-rav4.webp") >= 3
+    assert client.get("/").text.count("westin-anaheim-rav4-p42.webp") >= 3
 
 
 def test_real_trip_photographs(client):
     home = client.get("/").text
     gallery = client.get("/gallery").text
-    for stem in ("westin-anaheim-rav4", "westin-anaheim-evening",
-                 "lax-terminal-7-pickup", "family-stroller-luggage"):
+    for stem in ("westin-anaheim-rav4-p42", "westin-anaheim-evening-p42",
+                 "lax-terminal-7-pickup-p42", "family-stroller-luggage"):
         assert stem in home and stem in gallery
         for suffix in (".webp", "-800.webp"):
             response = client.get("/static/images/service/" + stem + suffix)

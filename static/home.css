@@ -124,8 +124,6 @@ button:hover {
 
     text-decoration: none;
 
-    margin-left: 25px;
-
     font-size: 16px;
 
 }
@@ -153,6 +151,36 @@ button:hover {
 .menu-secondary { min-width: 0; }
 .menu-secondary__label,
 .nav-toggle { display: none; }
+
+/* Keep each label intact. Wrap groups first, then individual links if needed. */
+@media (min-width: 769px) {
+    .navbar { gap: 24px; padding: 16px clamp(20px, 3vw, 48px); }
+    .navbar .logo { flex: none; white-space: nowrap; }
+    .navbar .menu,
+    .navbar .menu-primary,
+    .navbar .menu-secondary {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: 100%;
+        gap: 4px clamp(16px, 1.6vw, 26px);
+    }
+    .navbar .menu-primary, .navbar .menu-secondary { flex: none; }
+    .navbar .menu a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        white-space: nowrap;
+    }
+    .navbar .menu-secondary a { color: #d4deed; font-size: 15px; }
+    .navbar .menu a:hover, .navbar .menu a:focus-visible { text-decoration: underline; }
+}
+
+@media (min-width: 769px) and (max-width: 1279px) {
+    .navbar { padding-block: 10px; }
+    .navbar .menu { flex-direction: column; align-items: flex-end; gap: 0; }
+    .navbar .menu-primary { gap: 4px 24px; }
+}
+
 .navbar,
 .menu,
 .menu-primary,

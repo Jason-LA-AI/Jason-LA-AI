@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
 {% block title %}LAX & ONT Airport Transportation Quote | Jason-LA{% endblock %}
-{% block description %}Get a preliminary fare estimate for private LAX or Ontario Airport transportation. Jason personally reviews your trip and confirms the final fare.{% endblock %}
+{% block description %}Get a preliminary fare estimate for private LAX, SNA, ONT, BUR or LGB transportation. Jason personally reviews your trip and confirms the final fare.{% endblock %}
 {% block og_title %}LAX & ONT Airport Transportation Quote | Jason-LA{% endblock %}
-{% block og_description %}Get a preliminary fare estimate for private LAX or Ontario Airport transportation before Jason confirms your final trip details and fare.{% endblock %}
+{% block og_description %}Get a preliminary fare estimate for private LAX, SNA, ONT, BUR or LGB transportation before Jason confirms your final trip details and fare.{% endblock %}
 {% block twitter_title %}LAX & ONT Airport Transportation Quote | Jason-LA{% endblock %}
-{% block twitter_description %}Get a preliminary fare estimate for private LAX or Ontario Airport transportation before Jason confirms your final trip details and fare.{% endblock %}
+{% block twitter_description %}Get a preliminary fare estimate for private LAX, SNA, ONT, BUR or LGB transportation before Jason confirms your final trip details and fare.{% endblock %}
 
-{% block extra_css %}<link rel="stylesheet" href="/static/quote.css?v=20261009-1">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/quote.css?v=4">{% endblock %}
 
 {% block content %}
 <p style="text-align:center"><a href="/contact#reply">Skip the quote — request a text or email</a></p>
@@ -18,8 +18,15 @@
       <h1 id="quote-title">Get your airport transportation estimate.</h1>
       <p>Complete one quick form — no long messages needed.</p>
       <p lang="zh-CN">填写一张简洁表单，快速获取机场接送预估价格。</p>
+      <p><a href="/airport-transfer-pricing">Compare route estimates</a> · <a href="/ride-policies">Waiting and changes</a></p>
     </header>
 
+    <noscript>
+      <style>#quoteForm { display: none }</style>
+      <p>The interactive estimator needs JavaScript. <a href="/airport-transfer-pricing">See route estimates</a>
+      or <a href="/contact#reply">send a request for a written quote</a> without JavaScript.</p>
+      <p lang="zh-CN">未启用 JavaScript，仍可查看参考价或留言获取书面报价。</p>
+    </noscript>
     <form id="quoteForm" novalidate>
       <div class="form-section">
         <div class="section-heading"><span>1</span><h2>Trip route</h2></div>
@@ -58,6 +65,7 @@
 
       <div class="form-section">
         <div class="section-heading"><span>3</span><h2>Passengers & luggage</h2></div>
+        <p>{{ profile.passenger_guidance }} {{ profile.capacity.details }} <a href="/airport-car-seats">{{ profile.child_seats.terms }}</a></p>
         <div class="details-grid">
           <fieldset class="choice-fieldset"><legend>Passengers</legend><div class="choice-grid choice-grid--five" data-choice-group="passengerCount">{% for value in ["1", "2", "3", "4", "5+"] %}<button class="choice-card choice-card--compact" type="button" data-value="{{ value }}" aria-pressed="false">{{ value }}</button>{% endfor %}</div><p class="field-error" data-error-for="passengerCount" role="alert"></p></fieldset>
           <fieldset class="choice-fieldset"><legend>Large luggage</legend><div class="choice-grid choice-grid--five" data-choice-group="luggageCount">{% for value in ["0", "1", "2", "3", "4+"] %}<button class="choice-card choice-card--compact" type="button" data-value="{{ value }}" aria-pressed="false">{{ value }}</button>{% endfor %}</div><p class="field-error" data-error-for="luggageCount" role="alert"></p></fieldset>

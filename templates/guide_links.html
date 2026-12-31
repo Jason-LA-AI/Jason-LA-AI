@@ -1,5 +1,12 @@
-<nav aria-label="Family ride guides" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;padding:20px;margin:auto;max-width:1100px">
-  {% for path, item in ride_guides.items() %}
-  <a href="{{ path }}" style="color:#115f54;font-weight:600;padding:6px 0">{{ item.label }} →</a>
-  {% endfor %}
+<nav class="jla-directory" aria-label="Plan your trip" lang="en">
+  <h2>Plan your trip</h2>
+  <div>
+    {% for path, item in ride_guides.items() %}
+    {% if path == request.url.path %}
+    <span aria-current="page">{{ item.label }}</span>
+    {% else %}
+    <a href="{{ path }}">{{ item.label }} <span aria-hidden="true">→</span></a>
+    {% endif %}
+    {% endfor %}
+  </div>
 </nav>

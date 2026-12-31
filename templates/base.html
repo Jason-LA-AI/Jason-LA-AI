@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ 'en' if request.url.path in ['/', '/contact', '/vehicle'] or request.url.path in ride_guides else 'zh-CN' }}">
+<html lang="{{ 'en' if request.url.path in ['/', '/contact', '/vehicle', '/quote', '/private-car-service', '/ont-airport-transportation'] or request.url.path in ride_guides else 'zh-CN' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -36,15 +36,38 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="{{ site_url }}{{ request.url.path }}">
-    <meta property="og:image" content="{{ site_url }}/static/images/service/westin-anaheim-rav4.webp">
+    {% set social_photo = guide.photo ~ '-800' if guide is defined else 'westin-anaheim-rav4-p42' %}
+    <meta property="og:image" content="{{ site_url }}/static/images/service/{{ social_photo }}.webp">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}{{ self.title()|trim }}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{{ self.description()|trim }}{% endblock %}">
-    <meta name="twitter:image" content="{{ site_url }}/static/images/service/westin-anaheim-rav4.webp">
+    <meta name="twitter:image" content="{{ site_url }}/static/images/service/{{ social_photo }}.webp">
     {% block robots_meta %}{% endblock %}
 
 
-    <link rel="stylesheet" href="/static/home.css?v=20260807-2">
+    <link rel="stylesheet" href="/static/home.css?v=20261231-1">
+    <noscript>
+        <style>
+            @media (max-width: 768px) {
+                .navbar .nav-toggle { display: none; }
+                .navbar .menu { display: block; padding-top: 6px; }
+                .navbar .menu-primary, .navbar .menu-secondary {
+                    grid-template-columns: repeat(auto-fit, minmax(min(134px, 100%), 1fr));
+                }
+                .navbar .menu-secondary__label { grid-column: 1 / -1; }
+                .navbar .menu a {
+                    display: flex;
+                    align-items: center;
+                    box-sizing: border-box;
+                    padding: 6px 4px;
+                    font-size: 14px;
+                }
+            }
+        </style>
+    </noscript>
+    {% if request.url.path in ['/', '/vehicle', '/services'] or request.url.path in ride_guides %}
+    <link rel="stylesheet" href="/static/guide-directory.css?v=4">
+    {% endif %}
     {% block extra_css %}{% endblock %}
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 {% if request.url.path not in ['/chat', '/quote/confirmation'] %}

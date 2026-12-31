@@ -1,0 +1,34 @@
+.jla-directory {
+  box-sizing: border-box;
+  margin: auto;
+  max-width: 1190px;
+  padding: clamp(24px, 4vw, 56px);
+  text-align: left;
+  font: 16px/1.42 system-ui, sans-serif;
+}
+.jla-directory h2 {
+  color: #102338;
+  font: normal 31px/1.2 Georgia, serif;
+  margin: 0 0 20px;
+}
+.jla-directory > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 0 35px;
+}
+.jla-directory a, .jla-directory [aria-current] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid #d1dedb;
+  color: #115f54;
+  font-weight: 600;
+  text-decoration: none;
+}
+.jla-directory a:hover, .jla-directory a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.jla-directory [aria-current] {color: #576678; font-weight: 400}
+.jla-directory [aria-current]::after {content: "Here"; font-size: 13px}

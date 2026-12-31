@@ -101,7 +101,7 @@ def test_student_airport_pickup_page_render_and_seo(client: TestClient) -> None:
     assert '<meta property="og:title"' in response.text
     assert '<meta property="og:description"' in response.text
     assert '<meta property="og:url"' in response.text
-    assert "ont-terminal2-baggage-claim-800.webp" in response.text
+    assert "ont-terminal2-baggage-claim-p42-800.webp" in response.text
 
 
 def test_sitemap_includes_student_airport_pickup(client: TestClient) -> None:
@@ -139,11 +139,11 @@ def test_contact_channels_and_public_images_render(
     assert 'href="/quote">Get a Quote</a>' in contact.text
     assert 'loading="lazy"' in contact.text
     assert ont.status_code == 200
-    assert "ont-arrivals-rainbow-800.webp" in ont.text
-    assert "ont-terminal2-baggage-claim-800.webp" in ont.text
+    assert "ont-arrivals-rainbow-p42-800.webp" in ont.text
+    assert "ont-terminal2-baggage-claim-p42-800.webp" in ont.text
     assert private_car.status_code == 200
     assert "family-stroller-luggage-800.webp" in private_car.text
-    assert "sonesta-hotel-transfer-800.webp" in private_car.text
+    assert "sonesta-hotel-transfer-p42-800.webp" in private_car.text
 
     for path in (
         "/static/images/contact/wechat-qr.png",
@@ -152,9 +152,9 @@ def test_contact_channels_and_public_images_render(
         "/static/images/contact/line-qr-800.webp",
         "/static/images/contact/xiaohongshu-jasoninla.webp",
         "/static/images/service/family-stroller-luggage-800.webp",
-        "/static/images/service/sonesta-hotel-transfer-800.webp",
-        "/static/images/service/ont-arrivals-rainbow-800.webp",
-        "/static/images/service/ont-terminal2-baggage-claim-800.webp",
+        "/static/images/service/sonesta-hotel-transfer-p42-800.webp",
+        "/static/images/service/ont-arrivals-rainbow-p42-800.webp",
+        "/static/images/service/ont-terminal2-baggage-claim-p42-800.webp",
     ):
         response = client.get(path)
         assert response.status_code == 200

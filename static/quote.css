@@ -28,3 +28,4 @@
 #locationResolutionActions[hidden] { display: none; }
 #locationResolutionActions button { width: 100%; min-height: 48px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 #verifiedLocation { overflow-wrap: anywhere; }
+.quote-page .quote-header{background:#fff;color:var(--ink);padding:12px 0}.quote-page .quote-header p{font-size:1rem;line-height:1.5;color:#40536b}.quote-page a{color:#115f54;text-underline-offset:3px}

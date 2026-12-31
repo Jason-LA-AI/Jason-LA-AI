@@ -12,8 +12,8 @@
 
 <section class="wide-section vehicle-showcase" aria-labelledby="vehicle-intro-heading">
   <img
-    src="/static/images/service/04-rav4-exterior.webp"
-    srcset="/static/images/service/04-rav4-exterior-800.webp 800w, /static/images/service/04-rav4-exterior.webp 1600w"
+    src="/static/images/service/04-rav4-exterior-p42.webp"
+    srcset="/static/images/service/04-rav4-exterior-p42-800.webp 800w, /static/images/service/04-rav4-exterior-p42.webp 1600w"
     sizes="(max-width: 760px) calc(100vw - 24px), 1080px"
     alt="Jason's clean Toyota RAV4 Hybrid used for private airport transportation"
     width="1600"
@@ -32,9 +32,9 @@
 <section class="wide-section">
   <div class="section-heading"><div><p class="eyebrow eyebrow--dark">TRIP READY</p><h2>Space and service</h2></div></div>
   <div class="vehicle-details">
-    <article><h3>Passenger comfort</h3><p>{{ profile.passenger_guidance }}</p></article>
+    <article><h3>Passenger comfort</h3><p>{{ profile.passenger_guidance }} {{ profile.capacity.details }}</p></article>
     <article><h3>Luggage space</h3><p>Send your bag count, suitcase sizes and folded stroller dimensions. I’ll check how they fit together before you book.</p></article>
-    <article><h3>Family travel</h3><p>Child-seat needs and other family requirements can be requested during your quote for Jason to confirm.</p></article>
+    <article><h3>Family travel</h3><p>{{ profile.child_seats.terms }} <a href="/airport-car-seats">See seats</a></p></article>
   </div>
 </section>
 

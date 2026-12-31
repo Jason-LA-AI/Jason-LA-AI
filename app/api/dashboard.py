@@ -19,6 +19,7 @@ from app import public_seo
 from app.discovery import REPORTED, TAGS, referral
 from app.config.settings import settings
 from app.ride_guides import GUIDES
+from app.ride_terms import routes_for
 from app.database.session import get_db_session
 from app.models.customer import Customer
 from app.models.lead import Lead
@@ -273,7 +274,8 @@ def quote_confirmation_page(request: Request) -> HTMLResponse:
 
 def ride_guide(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request=request, name="ride_guide.html",
-                                      context={"guide": GUIDES[request.url.path]})
+                                      context={"guide": GUIDES[request.url.path],
+                                               "route_rows": routes_for(request.url.path)})
 
 
 for guide_path in GUIDES:

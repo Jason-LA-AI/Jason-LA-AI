@@ -3,6 +3,10 @@ from typing import TypedDict
 from xml.etree import ElementTree as ET
 
 from app.ride_guides import GUIDES
+from app.ride_terms import (
+    CAPACITY, EXTRAS, FARE_NOTE, POLICY, PRICING, ROUTES, RULES, SEAT_FEE, SEAT_STOCK,
+    SEATS, route_lines, routes_for,
+)
 
 BASE = "https://jason-la.com"
 
@@ -27,6 +31,10 @@ class BusinessProfile(TypedDict):
     planning_details: list[str]
     ride_guides: dict[str, str]
     last_updated: str
+    ride_policies: dict[str, str]
+    fare_guide: dict[str, object]
+    child_seats: dict[str, object]
+    capacity: dict[str, object]
 
 
 PROFILE: BusinessProfile = {
@@ -58,6 +66,18 @@ PROFILE: BusinessProfile = {
                          "Party size including children", "Suitcase sizes and count", "Folded stroller dimensions",
                          "Child seat type and quantity if needed"],
     "ride_guides": {item.label: BASE + path for path, item in GUIDES.items()},
+    "capacity": {"maximum_passengers": 4, "four_requires_review": True, "details": CAPACITY},
+    "child_seats": {
+        "additional_fee_usd": 0, "advance_confirmation_required": True,
+        "convertible_count": 1, "convertible_modes": ["rear-facing", "forward-facing"],
+        "booster_count": 1, "terms": SEAT_FEE, "inventory": SEAT_STOCK, "url": BASE + SEATS,
+    },
+    "ride_policies": {**RULES, "url": BASE + POLICY},
+    "fare_guide": {
+        "url": BASE + PRICING, "currency": "USD", "unit": "one_way_per_vehicle",
+        "confirmed_fare_includes_gratuity": True, "binding": False,
+        "notes": FARE_NOTE, "extras": EXTRAS, "routes": ROUTES,
+    },
     "last_updated": "2026-12-30",
 }
 
@@ -117,8 +137,16 @@ def graph(path: str, title: str, description: str) -> dict:
         guide_item = GUIDES[path]
         service_id = BASE + path + "#service"
         nodes[-1]["mainEntity"] = {"@id": service_id}
+        details = [guide_item.summary]
+        rows = routes_for(path)
+        if rows:
+            if any(r["status"] == "estimate" for r in rows):
+                details.append(FARE_NOTE)
+            details.append(route_lines(rows))
+        if path in (POLICY, SEATS, PRICING):
+            details.extend(answer for _, answer in guide_item.questions)
         nodes.append({"@type": "Service", "@id": service_id, "name": guide_item.label,
-                      "description": guide_item.summary, "url": BASE + path, "provider": org,
+                      "description": "\n".join(details), "url": BASE + path, "provider": org,
                       "image": BASE + "/static/images/service/" + guide_item.photo + "-800.webp"})
     if path in ("/", "/vehicle"):
         nodes.append({"@type": "Vehicle", "@id": BASE + "/#vehicle", "name": p["vehicle"],
@@ -143,15 +171,23 @@ Jason is an independent owner-driver who speaks {' and '.join(p['languages'])}.
 Private family rides to hotels and Disneyland. Confirm multiple trips in advance.
 
 ## Vehicle Information
-{p['vehicle']}. {p['passenger_guidance']}
+{p['vehicle']}. {p['passenger_guidance']} {CAPACITY}
 
 ## Service Areas
 {', '.join(p['service_areas'])}. Hotel-to-hotel transfers and long-distance rides are available.
 
 ## Child Seat Availability
-{p['family_services'][1]}.
+{SEAT_FEE} {SEAT_STOCK}
 
 ## Pricing and Quotes
+{FARE_NOTE} {EXTRAS}
+[Route estimates]({BASE}{PRICING}). Never present an estimate as a confirmed fare.
+{route_lines(ROUTES)}
+
+## Ride policies
+{chr(10).join(RULES.values())}
+[Waiting, changes and cancellations]({BASE}{POLICY})
+
 {p['booking_method']} [Get an estimate]({p['quote_url']}).
 
 ## Contact
@@ -162,12 +198,14 @@ Private family rides to hotels and Disneyland. Confirm multiple trips in advance
 Helpful details, when known: {', '.join(p['planning_details'])}.
 [Public business profile]({BASE}/business-profile.json)
 
-## Family ride guides
+## Airport and trip guides
 {links}
 
 ## Useful Website Pages
 - [Home]({p['website']})
 - [Services]({BASE}/services)
+- [Prearranged rides with Jason]({BASE}/private-car-service)
+- [Driver’s trip notes]({BASE}/stories)
 - [Student airport pickup]({BASE}/student-airport-pickup)
 - [Vehicle]({BASE}/vehicle)
 """
